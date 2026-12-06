@@ -3,6 +3,8 @@ package me.fo0.geolocation.service.api;
 import com.maxmind.geoip2.model.CountryResponse;
 import lombok.RequiredArgsConstructor;
 import me.fo0.geolocation.service.GeoLocationService;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -12,14 +14,14 @@ import org.springframework.web.bind.annotation.RestController;
 public class GeoApi {
   private final GeoLocationService service;
 
-  @GetMapping
-  public String getByIp(@RequestParam String ip) {
+  @GetMapping(produces = MediaType.TEXT_PLAIN_VALUE)
+  public String getByIp(@RequestParam(defaultValue = "") String ip) {
     return service.countryIsoCode(ip);
   }
 
   @GetMapping("details")
-  public CountryResponse getDetailsByIp(@RequestParam String ip) {
-    return service.countryResponse(ip);
+  public ResponseEntity<CountryResponse> getDetailsByIp(@RequestParam(defaultValue = "") String ip) {
+    return ResponseEntity.ofNullable(service.countryResponse(ip));
   }
 
 }
