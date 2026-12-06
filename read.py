@@ -1,10 +1,12 @@
+import sys
 import maxminddb
 
-reader = maxminddb.open_database("Geoacumen-Country.mmdb")
-
+db_path = sys.argv[1] if len(sys.argv) > 1 else "src/main/resources/Geoacumen-Country.mmdb"
 
 ips = [
     "1.1.1.1",
+    "8.8.8.8",
+    "10.0.0.1",
     "216.244.66.248",
     "3.15.9.167",
     "2a02:587:a12:f000:e9bf:9b70:4fd:c66",
@@ -12,5 +14,6 @@ ips = [
     "192.0.91.147",
 ]
 
-for ip in ips:
-    print(reader.get(ip))
+with maxminddb.open_database(db_path) as reader:
+    for ip in ips:
+        print(f"{ip} -> {reader.get(ip)}")
