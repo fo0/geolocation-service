@@ -1,6 +1,7 @@
 package me.fo0.geolocation.service.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.matchesPattern;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -113,5 +114,22 @@ class GeoApiMockMvcTest {
       mockMvc.perform(get("/details").param("ip", ip))
           .andExpect(status().isNotFound());
     }
+  }
+
+  @Test
+  void detailsWritesNetworkAndIpAddressAsStrings() throws Exception {
+    mockMvc.perform(get("/details").param("ip", "8.8.8.8"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.traits.ip_address").value("8.8.8.8"))
+        .andExpect(jsonPath("$.traits.network").value(matchesPattern("8\\.[0-9.]+/\\d+")));
+  }
+
+  @Test
+  void apiDocsDescribeTheDetailsResponse() throws Exception {
+    mockMvc.perform(get("/v3/api-docs"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.paths['/details'].get.responses['200'].content['*/*'].schema.$ref")
+            .value("#/components/schemas/CountryResponse"))
+        .andExpect(jsonPath("$.components.schemas.Traits.properties.network.type").value("string"));
   }
 }
